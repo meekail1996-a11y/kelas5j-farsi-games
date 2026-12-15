@@ -41,26 +41,48 @@ function render(){const q=data[index];$("counter").textContent="پرسش "+(inde
 $("next").onclick=()=>{const chosen=document.querySelector('input[name=answer]:checked');if(!chosen){alert("یکی از گزینه‌ها را انتخاب کن.");return}answers[index]=Number(chosen.value);index++;if(index<data.length)render();else finish()};
 function finish(){const score=answers.filter((v,i)=>v===data[i].c).length*25;$("quiz").hidden=true;$("result").style.display="block";$("finalScore").textContent=student+" | امتیاز: "+score+" از ۲۰۰";$("finalText").textContent=score>=175?"عالی بود!":score>=125?"آفرین! تلاش خوبی داشتی.":"خوب تلاش کردی؛ پاسخ‌ها را مرور کن و دوباره بازی کن.";
 $("feedback").innerHTML=data.map((q,i)=>"<p><b>"+(i+1)+". "+(answers[i]===q.c?"✅ درست":"❌ نادرست")+"</b> — "+q.e+"</p>").join("");
-// ارسال نتیجه به Google Sheets همراه با نمایش وضعیت برای آموزگار
+// ارسال نتیجه به Google Sheets از طریق فرم مخفی؛ بدون وابستگی به CORS
 const endpoint="https://script.google.com/macros/s/AKfycbxx7vkGdP8HfLlwYO5CDQmKJKBTsd8UPNUzx00nBdFwYiogjXsG2ji12-kGBEUUR82cVw/exec";
 $("finalText").textContent += " | در حال ارسال نتیجه...";
-fetch(endpoint,{
-  method:"POST",
-  mode:"no-cors",
-  headers:{"Content-Type":"text/plain;charset=utf-8"},
-  body:JSON.stringify({
-    student:student,
-    score:score,
-    answers:answers,
-    submittedAt:new Date().toISOString()
-  })
-})
-.then(()=>{
-  $("finalText").textContent += " درخواست از مرورگر ارسال شد؛ ثبت نهایی را در برگه نتایج بررسی کنید.";
-})
-.catch((error)=>{
-  $("finalText").textContent += " ارسال از مرورگر ناموفق بود. لطفاً به آموزگار اطلاع دهید.";
-  console.error("ارسال نتیجه آزمون ناموفق بود:",error);
-});
+
+try {
+  const frameName = "resultSubmitFrame";
+  let frame = document.querySelector('iframe[name="' + frameName + '"]');
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = endpoint;
+  form.target = frameName;
+  form.style.display = "none";
+
+  const payload = {
+    student: student,
+    score: score,
+    answers: answers,
+    submittedAt: new Date().toISOString()
+  };
+
+  const field = document.createElement("input");
+  field.type = "hidden";
+  field.name = "payload";
+  field.value = JSON.stringify(payload);
+  form.appendChild(field);
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  $("finalText").textContent += " درخواست ارسال شد؛ آموزگار ثبت نهایی را در برگه نتایج بررسی می‌کند.";
+} catch (error) {
+  $("finalText").textContent += " ارسال نتیجه انجام نشد. لطفاً به آموزگار اطلاع دهید.";
+  console.error("ارسال نتیجه آزمون ناموفق بود:", error);
+}
 }
 </script></body></html>
