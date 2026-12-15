@@ -41,8 +41,26 @@ function render(){const q=data[index];$("counter").textContent="پرسش "+(inde
 $("next").onclick=()=>{const chosen=document.querySelector('input[name=answer]:checked');if(!chosen){alert("یکی از گزینه‌ها را انتخاب کن.");return}answers[index]=Number(chosen.value);index++;if(index<data.length)render();else finish()};
 function finish(){const score=answers.filter((v,i)=>v===data[i].c).length*25;$("quiz").hidden=true;$("result").style.display="block";$("finalScore").textContent=student+" | امتیاز: "+score+" از ۲۰۰";$("finalText").textContent=score>=175?"عالی بود!":score>=125?"آفرین! تلاش خوبی داشتی.":"خوب تلاش کردی؛ پاسخ‌ها را مرور کن و دوباره بازی کن.";
 $("feedback").innerHTML=data.map((q,i)=>"<p><b>"+(i+1)+". "+(answers[i]===q.c?"✅ درست":"❌ نادرست")+"</b> — "+q.e+"</p>").join("");
-// نشانی ثبت نتایج پس از راه‌اندازی Google Apps Script در این قسمت قرار می‌گیرد.
+// ارسال نتیجه به Google Sheets همراه با نمایش وضعیت برای آموزگار
 const endpoint="https://script.google.com/macros/s/AKfycbxx7vkGdP8HfLlwYO5CDQmKJKBTsd8UPNUzx00nBdFwYiogjXsG2ji12-kGBEUUR82cVw/exec";
-if(endpoint.startsWith("https://")){fetch(endpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({student,score,answers,submittedAt:new Date().toISOString()})}).catch(()=>{});}
+$("finalText").textContent += " | در حال ارسال نتیجه...";
+fetch(endpoint,{
+  method:"POST",
+  mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({
+    student:student,
+    score:score,
+    answers:answers,
+    submittedAt:new Date().toISOString()
+  })
+})
+.then(()=>{
+  $("finalText").textContent += " درخواست از مرورگر ارسال شد؛ ثبت نهایی را در برگه نتایج بررسی کنید.";
+})
+.catch((error)=>{
+  $("finalText").textContent += " ارسال از مرورگر ناموفق بود. لطفاً به آموزگار اطلاع دهید.";
+  console.error("ارسال نتیجه آزمون ناموفق بود:",error);
+});
 }
 </script></body></html>
