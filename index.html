@@ -76,8 +76,8 @@ try {
   form.appendChild(field);
 
   document.body.appendChild(form);
+  // فرم را پس از submit حذف نمی‌کنیم؛ حذف فوری ممکن است ارسال را قطع کند.
   form.submit();
-  form.remove();
 
   $("finalText").textContent += " درخواست ارسال شد؛ آموزگار ثبت نهایی را در برگه نتایج بررسی می‌کند.";
 } catch (error) {
