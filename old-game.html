@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازی فارسی پنجم | راز نام نیکو</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#e9f7f2,#eef2ff);color:#18332d;padding:18px}
+main{max-width:760px;margin:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 12px 35px #173b2b18}
+header{text-align:center;background:#e6f5ee;border-radius:18px;padding:18px}
+h1{font-size:clamp(22px,5vw,32px);margin:6px}header p{margin:8px 0}
+.school{font-weight:bold;color:#28745a}
+label{display:block;font-weight:bold;margin:18px 0 8px}input{width:100%;padding:14px;border:2px solid #cfe2d9;border-radius:12px;font:inherit}
+button{border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:bold;cursor:pointer;background:#197653;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}.question{border:1px solid #e1ece7;border-radius:16px;padding:16px;margin:15px 0}
+.question h3{margin:0 0 12px;font-size:17px}.option{display:flex;align-items:center;gap:9px;padding:10px;border-radius:10px;margin:7px 0;background:#f5f8f6;cursor:pointer}.option input{width:auto}
+.muted{color:#60766c;font-size:14px}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}.pill{background:#edf5f1;padding:8px 12px;border-radius:30px;font-weight:bold}
+#result{display:none;margin-top:18px;padding:18px;background:#e9f7ef;border-radius:16px}#feedback{margin-top:12px;line-height:2}.good{color:#137346}.bad{color:#b43d3d}
+footer{text-align:center;margin-top:20px;color:#718279;font-size:12px}
+</style></head>
+<body><main>
+<header><div class="school">مدرسه مرحوم عرب احمدی | پایه پنجم «ج»</div><h1>🌿 راز نام نیکو</h1><p>بازی مرور و تثبیت درس فارسی</p><p class="muted">با دقت بخوان، بهترین پاسخ را انتخاب کن و امتیازت را ببین.</p></header>
+<section id="start"><label for="student">نام و نام خانوادگی دانش‌آموز</label><input id="student" maxlength="60" placeholder="نام خود را وارد کن"><div class="topline"><span class="pill">۸ پرسش</span><span class="pill">هر پاسخ درست: ۲۵ امتیاز</span></div><button id="begin">شروع بازی</button></section>
+<section id="quiz" hidden><div class="topline"><span class="pill" id="counter">پرسش ۱ از ۸</span><span class="pill" id="score">امتیاز: ۰</span></div><div id="questions"></div><button id="next">پرسش بعدی</button></section>
+<section id="result"><h2>آفرین! بازی تمام شد 🎉</h2><h3 id="finalScore"></h3><p id="finalText"></p><div id="feedback"></div><button onclick="location.reload()">شروع دوباره</button></section>
+<footer>آموزگار: بشاورد</footer></main>
+<script>
+const data=[
+{q:"«نام نیکو» بیشتر به چه معناست؟",a:["نامی که دیگران با احترام از آن یاد کنند","نامی بسیار طولانی","نامی که کمتر کسی آن را بداند"],c:0,e:"نام نیکو یعنی نامی همراه با خوبی و احترام."},
+{q:"چه چیزی باعث می‌شود انسان در یاد دیگران به نیکی بماند؟",a:["ثروت فراوان","رفتار خوب و کمک به دیگران","لباس گران‌قیمت"],c:1,e:"رفتار شایسته و کمک به دیگران از انسان یاد نیک بر جای می‌گذارد."},
+{q:"اگر دوستمان اشتباه کند، کدام رفتار مناسب‌تر است؟",a:["مسخره کردن او","بی‌احترامی کردن","با مهربانی راه درست را نشان دادن"],c:2,e:"مهربانی و راهنمایی درست، نشانه رفتار نیکوست."},
+{q:"کدام گزینه نمونه‌ای از خوش‌رفتاری است؟",a:["راست‌گویی و امانت‌داری","تمسخر دیگران","وعده دادن و عمل نکردن"],c:0,e:"راست‌گویی و امانت‌داری از ویژگی‌های پسندیده‌اند."},
+{q:"چرا باید به دیگران احترام بگذاریم؟",a:["تا از ما بترسند","زیرا احترام، دوستی و اعتماد را بیشتر می‌کند","تا همیشه برنده شویم"],c:1,e:"احترام متقابل به دوستی و اعتماد کمک می‌کند."},
+{q:"کدام کار می‌تواند نام انسان را نیکو کند؟",a:["بی‌توجهی به نیازمندان","گفتن سخنان آزاردهنده","کمک بی‌منت به دیگران"],c:2,e:"کمک بی‌منت و دلسوزانه، کار ارزشمندی است."},
+{q:"مفهوم اصلی درس را چگونه می‌توان در زندگی به کار برد؟",a:["با انجام کارهای خوب و مسئولانه","فقط با حفظ کردن جمله‌ها","با توجه نکردن به دیگران"],c:0,e:"یادگیری زمانی ارزشمند است که در رفتار روزانه دیده شود."},
+{q:"کدام جمله پیام مناسب‌تری برای این درس دارد؟",a:["ارزش انسان فقط به دارایی اوست","از انسان، رفتار خوب و یاد نیک باقی می‌ماند","مهم نیست دیگران چه احساسی دارند"],c:1,e:"رفتار خوب و خدمت به دیگران، یاد نیک از انسان باقی می‌گذارد."}
+];
+let index=0,answers=[],student="",startedAt=null,startedAtMs=null;
+const $=id=>document.getElementById(id);
+$("begin").onclick=()=>{student=$("student").value.trim();if(!student){alert("لطفاً نام و نام خانوادگی را وارد کن.");return}startedAt=new Date().toISOString();startedAtMs=Date.now();$("start").hidden=true;$("quiz").hidden=false;render()};
+function render(){const q=data[index];$("counter").textContent="پرسش "+(index+1)+" از "+data.length;$("score").textContent="امتیاز: "+(answers.filter((v,i)=>v===data[i].c).length*25);$("questions").innerHTML="<div class='question'><h3>"+(index+1)+". "+q.q+"</h3>"+q.a.map((v,i)=>"<label class='option'><input type='radio' name='answer' value='"+i+"'> "+v+"</label>").join("")+"</div>";$("next").textContent=index===data.length-1?"پایان و مشاهده نتیجه":"ثبت پاسخ و ادامه"}
+$("next").onclick=()=>{const chosen=document.querySelector('input[name=answer]:checked');if(!chosen){alert("یکی از گزینه‌ها را انتخاب کن.");return}answers[index]=Number(chosen.value);index++;if(index<data.length)render();else finish()};
+function finish(){const score=answers.filter((v,i)=>v===data[i].c).length*25;$("quiz").hidden=true;$("result").style.display="block";$("finalScore").textContent=student+" | امتیاز: "+score+" از ۲۰۰";$("finalText").textContent=score>=175?"عالی بود!":score>=125?"آفرین! تلاش خوبی داشتی.":"خوب تلاش کردی؛ پاسخ‌ها را مرور کن و دوباره بازی کن.";
+$("feedback").innerHTML=data.map((q,i)=>"<p><b>"+(i+1)+". "+(answers[i]===q.c?"✅ درست":"❌ نادرست")+"</b> — "+q.e+"</p>").join("");
+// ارسال نتیجه به Google Sheets از طریق فرم مخفی؛ بدون وابستگی به CORS
+const endpoint="https://script.google.com/macros/s/AKfycbxx7vkGdP8HfLlwYO5CDQmKJKBTsd8UPNUzx00nBdFwYiogjXsG2ji12-kGBEUUR82cVw/exec";
+$("finalText").textContent += " | در حال ارسال نتیجه...";
+
+try {
+  const frameName = "resultSubmitFrame";
+  let frame = document.querySelector('iframe[name="' + frameName + '"]');
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = endpoint;
+  form.target = frameName;
+  form.style.display = "none";
+
+  const finishedAt = new Date();
+  const durationSec = startedAtMs === null
+    ? ""
+    : Math.max(0, Math.round((Date.now() - startedAtMs) / 1000));
+
+  const payload = {
+    student: student,
+    score: score,
+    answers: answers,
+    startedAt: startedAt || "",
+    finishedAt: finishedAt.toISOString(),
+    durationSec: durationSec,
+    submittedAt: finishedAt.toISOString()
+  };
+
+  const field = document.createElement("input");
+  field.type = "hidden";
+  field.name = "payload";
+  field.value = JSON.stringify(payload);
+  form.appendChild(field);
+
+  document.body.appendChild(form);
+  // فرم را پس از submit حذف نمی‌کنیم؛ حذف فوری ممکن است ارسال را قطع کند.
+  form.submit();
+
+  $("finalText").textContent += " درخواست ارسال شد؛ آموزگار ثبت نهایی را در برگه نتایج بررسی می‌کند.";
+} catch (error) {
+  $("finalText").textContent += " ارسال نتیجه انجام نشد. لطفاً به آموزگار اطلاع دهید.";
+  console.error("ارسال نتیجه آزمون ناموفق بود:", error);
+}
+}
+</script></body></html>
