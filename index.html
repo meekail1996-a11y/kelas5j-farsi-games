@@ -34,9 +34,9 @@ const data=[
 {q:"مفهوم اصلی درس را چگونه می‌توان در زندگی به کار برد؟",a:["با انجام کارهای خوب و مسئولانه","فقط با حفظ کردن جمله‌ها","با توجه نکردن به دیگران"],c:0,e:"یادگیری زمانی ارزشمند است که در رفتار روزانه دیده شود."},
 {q:"کدام جمله پیام مناسب‌تری برای این درس دارد؟",a:["ارزش انسان فقط به دارایی اوست","از انسان، رفتار خوب و یاد نیک باقی می‌ماند","مهم نیست دیگران چه احساسی دارند"],c:1,e:"رفتار خوب و خدمت به دیگران، یاد نیک از انسان باقی می‌گذارد."}
 ];
-let index=0,answers=[],student="";
+let index=0,answers=[],student="",startedAt=null,startedAtMs=null;
 const $=id=>document.getElementById(id);
-$("begin").onclick=()=>{student=$("student").value.trim();if(!student){alert("لطفاً نام و نام خانوادگی را وارد کن.");return}$("start").hidden=true;$("quiz").hidden=false;render()};
+$("begin").onclick=()=>{student=$("student").value.trim();if(!student){alert("لطفاً نام و نام خانوادگی را وارد کن.");return}startedAt=new Date().toISOString();startedAtMs=Date.now();$("start").hidden=true;$("quiz").hidden=false;render()};
 function render(){const q=data[index];$("counter").textContent="پرسش "+(index+1)+" از "+data.length;$("score").textContent="امتیاز: "+(answers.filter((v,i)=>v===data[i].c).length*25);$("questions").innerHTML="<div class='question'><h3>"+(index+1)+". "+q.q+"</h3>"+q.a.map((v,i)=>"<label class='option'><input type='radio' name='answer' value='"+i+"'> "+v+"</label>").join("")+"</div>";$("next").textContent=index===data.length-1?"پایان و مشاهده نتیجه":"ثبت پاسخ و ادامه"}
 $("next").onclick=()=>{const chosen=document.querySelector('input[name=answer]:checked');if(!chosen){alert("یکی از گزینه‌ها را انتخاب کن.");return}answers[index]=Number(chosen.value);index++;if(index<data.length)render();else finish()};
 function finish(){const score=answers.filter((v,i)=>v===data[i].c).length*25;$("quiz").hidden=true;$("result").style.display="block";$("finalScore").textContent=student+" | امتیاز: "+score+" از ۲۰۰";$("finalText").textContent=score>=175?"عالی بود!":score>=125?"آفرین! تلاش خوبی داشتی.":"خوب تلاش کردی؛ پاسخ‌ها را مرور کن و دوباره بازی کن.";
@@ -62,11 +62,19 @@ try {
   form.target = frameName;
   form.style.display = "none";
 
+  const finishedAt = new Date();
+  const durationSec = startedAtMs === null
+    ? ""
+    : Math.max(0, Math.round((Date.now() - startedAtMs) / 1000));
+
   const payload = {
     student: student,
     score: score,
     answers: answers,
-    submittedAt: new Date().toISOString()
+    startedAt: startedAt || "",
+    finishedAt: finishedAt.toISOString(),
+    durationSec: durationSec,
+    submittedAt: finishedAt.toISOString()
   };
 
   const field = document.createElement("input");
